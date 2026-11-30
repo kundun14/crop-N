@@ -250,6 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
             cost_n_social: parseFloat(document.getElementById("exp-cost-social")?.value || "0.0"),
             eonr_model: document.getElementById("exp-eonr-model")?.value || "auto",
             ci_level: parseFloat(document.getElementById("exp-ci-level")?.value || "0.95"),
+            currency: "S/.",
             posthoc_method: "tukey",
         };
     }
@@ -688,6 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const faEntries = eonrByFactorA && !Array.isArray(eonrByFactorA) ? Object.entries(eonrByFactorA) : [];
         const hasSplitEonr = faEntries.length > 0;
         const palette = ["#15803d", "#0369a1", "#b45309", "#7c3aed", "#dc2626", "#0d9488"];
+        const cur = eonr.currency || "S/.";
 
         const kpisEl = document.getElementById("exp-eonr-kpis");
         if (kpisEl) {
@@ -697,7 +699,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const ciTxt = (r.eonr_ci_low != null && r.eonr_ci_high != null) ? `IC: ${r.eonr_ci_low}–${r.eonr_ci_high}` : "IC: N/D";
                     return makeExpKpiCard(
                         `EONR — ${faName}`,
-                        `${r.eonr_kg_ha} kg N/ha <div style="font-size:11px; font-weight:500; color:#475569; margin-top:2px;">${ciTxt} | ${r.yield_at_eonr} t/ha | R²=${r.r2}</div>`,
+                        `${r.eonr_kg_ha} kg N/ha <div style="font-size:11px; font-weight:500; color:#475569; margin-top:2px;">${ciTxt} | ${r.yield_at_eonr} t/ha | MRTN: ${r.currency || cur} ${r.mrtn_at_eonr}/ha</div>`,
                         col
                     );
                 }).join("");
@@ -709,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     makeExpKpiCard(`IC (${eonr.ci_level_pct || 95}%)`, `${ciTxt} kg N/ha`, "#0369a1"),
                     makeExpKpiCard("Rend. @ EONR", `${eonr.yield_at_eonr} t/ha`, "#0284c7"),
                     makeExpKpiCard("AONR Agronómico", `${eonr.aonr_kg_ha} kg N/ha`, "#7c3aed"),
-                    makeExpKpiCard("MRTN (Retorno Neto)", `${eonr.currency || "S/"} ${eonr.mrtn_at_eonr}/ha`, "#b45309"),
+                    makeExpKpiCard("MRTN (Retorno Neto)", `${cur} ${eonr.mrtn_at_eonr}/ha`, "#b45309"),
                     makeExpKpiCard("R² / RMSE", `${eonr.r2} / ${eonr.rmse}`, "#475569"),
                 ].join("");
             }
@@ -726,7 +728,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.eonr_ci_low ?? "-"} – ${r.eonr_ci_high ?? "-"}</td>
                         <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.yield_at_eonr}</td>
                         <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.aonr_kg_ha}</td>
-                        <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.mrtn_at_eonr}</td>
+                        <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.currency || cur} ${r.mrtn_at_eonr}</td>
                         <td style="padding: 6px; border: 1px solid #cbd5e1;">${r.r2}</td>
                     </tr>
                 `).join("");
@@ -749,8 +751,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         { x: [r.eonr_kg_ha], y: [r.yield_at_eonr], mode: "markers+text", type: "scatter", name: `EONR ${faName}: ${r.eonr_kg_ha}`, text: [`${faName}: ${r.eonr_kg_ha}`], textposition: "top center", marker: { color: col, size: 11, symbol: "diamond", line: { color: "#111827", width: 1 } }, legendgroup: faName }
                     );
                     mrtnTraces.push(
-                        { x: c.n_grid, y: c.mrtn_grid, mode: "lines", type: "scatter", name: `${faName} MRTN`, line: { color: col, width: 3 }, legendgroup: faName },
-                        { x: [r.eonr_kg_ha], y: [r.mrtn_at_eonr], mode: "markers+text", type: "scatter", name: `${faName}: ${r.mrtn_at_eonr}`, text: [`${faName}: ${r.mrtn_at_eonr}`], textposition: "top center", marker: { color: col, size: 11, symbol: "star", line: { color: "#111827", width: 1 } }, legendgroup: faName }
+                        { x: c.n_grid, y: c.mrtn_grid, mode: "lines", type: "scatter", name: `${faName} MRTN`, line: { color: col, width: 3 }, legendgroup: faName, hovertemplate: `<b>${faName}</b><br>N: %{x} kg/ha<br>MRTN: ${cur} %{y:,.1f}/ha<extra></extra>` },
+                        { x: [r.eonr_kg_ha], y: [r.mrtn_at_eonr], mode: "markers+text", type: "scatter", name: `${faName}: ${cur} ${r.mrtn_at_eonr}/ha`, text: [`${faName}: ${cur} ${r.mrtn_at_eonr}`], textposition: "top center", marker: { color: col, size: 11, symbol: "star", line: { color: "#111827", width: 1 } }, legendgroup: faName }
                     );
                 });
                 Plotly.newPlot("plot-exp-eonr", obsTraces, {
@@ -762,10 +764,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, { responsive: true });
 
                 Plotly.newPlot("plot-exp-mrtn", mrtnTraces, {
-                    title: "Retorno Neto Económico (MRTN) por Nivel de Factor A",
+                    title: `Retorno Neto Económico — MRTN (${cur}/ha) por Nivel de Factor A`,
                     xaxis: { title: "Dosis de Nitrógeno (kg N/ha)" },
-                    yaxis: { title: "Retorno Neto Marginal (/ha)" },
-                    margin: { t: 45, r: 20, b: 60, l: 65 },
+                    yaxis: { title: `Retorno Neto Marginal (${cur}/ha)`, tickprefix: `${cur} ` },
+                    margin: { t: 45, r: 20, b: 60, l: 80 },
                     legend: { orientation: "h", y: -0.22 },
                 }, { responsive: true });
             } else if (eonr.curves) {
@@ -793,15 +795,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, { responsive: true });
 
                 const mrtnTraces = [
-                    { x: curve.n_grid, y: curve.mrtn_grid, mode: "lines", type: "scatter", name: "MRTN (Retorno Neto Marginal)", line: { color: "#0369a1", width: 3 } },
-                    { x: [eonr.eonr_kg_ha], y: [eonr.mrtn_at_eonr], mode: "markers+text", type: "scatter", name: `MRTN = ${eonr.mrtn_at_eonr} @ ${eonr.eonr_kg_ha} kg N/ha`, text: [`MRTN: ${eonr.mrtn_at_eonr}`], textposition: "top center", marker: { color: "#b45309", size: 12, symbol: "star" } },
+                    { x: curve.n_grid, y: curve.mrtn_grid, mode: "lines", type: "scatter", name: `MRTN (${cur}/ha)`, line: { color: "#0369a1", width: 3 }, hovertemplate: `N: %{x} kg/ha<br>MRTN: ${cur} %{y:,.1f}/ha<extra></extra>` },
+                    { x: [eonr.eonr_kg_ha], y: [eonr.mrtn_at_eonr], mode: "markers+text", type: "scatter", name: `MRTN = ${cur} ${eonr.mrtn_at_eonr}/ha @ ${eonr.eonr_kg_ha} kg N/ha`, text: [`MRTN: ${cur} ${eonr.mrtn_at_eonr}`], textposition: "top center", marker: { color: "#b45309", size: 12, symbol: "star" } },
                 ];
                 Plotly.newPlot("plot-exp-mrtn", mrtnTraces, {
-                    title: "Retorno Neto Económico (MRTN)",
+                    title: `Retorno Neto Económico — MRTN (${cur}/ha)`,
                     xaxis: { title: "Dosis de Nitrógeno (kg N/ha)" },
-                    yaxis: { title: "Retorno Neto Marginal (/ha)" },
+                    yaxis: { title: `Retorno Neto Marginal (${cur}/ha)`, tickprefix: `${cur} ` },
                     shapes,
-                    margin: { t: 45, r: 20, b: 50, l: 65 },
+                    margin: { t: 45, r: 20, b: 50, l: 80 },
                     legend: { orientation: "h", y: -0.2 },
                 }, { responsive: true });
             }

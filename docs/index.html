@@ -183,22 +183,22 @@
                     <!-- INPUT 5: PARÁMETROS ECONÓMICOS & MODELO EONR -->
                     <div class="form-row">
                         <div class="col-label">
-                            Parámetros Económicos &amp; EONR <span class="type-hint">(Precio, Costo N, Modelo)</span>
+                            Parámetros Económicos &amp; EONR <span class="type-hint">(S/., Modelo)</span>
                         </div>
                         <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Precio de venta del cultivo (/t), costo del fertilizante N (/kg N), costo social ambiental opcional, modelo de respuesta (Quadratic-Plateau o Quadratic) y nivel de confianza.">i</button>
+                            <button type="button" class="info-btn" data-tooltip="Precio de venta del cultivo (S/./t), costo del fertilizante N (S/./kg N), costo social ambiental opcional (S/./kg N), modelo de respuesta (Quadratic-Plateau o Quadratic) y nivel de confianza.">i</button>
                         </div>
                         <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
                             <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Precio/t:</span>
+                                <span style="font-size:11px; font-weight:700; color:#475569;">Precio (S/./t):</span>
                                 <input type="number" id="exp-price-product" class="form-control" value="850" step="10" min="1" style="width: 80px; min-width: 80px; padding: 4px 6px;">
                             </div>
                             <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Costo N:</span>
+                                <span style="font-size:11px; font-weight:700; color:#475569;">Costo N (S/./kg):</span>
                                 <input type="number" id="exp-cost-n" class="form-control" value="4.8" step="0.1" min="0.1" style="width: 70px; min-width: 70px; padding: 4px 6px;">
                             </div>
                             <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Social:</span>
+                                <span style="font-size:11px; font-weight:700; color:#475569;">Social (S/./kg):</span>
                                 <input type="number" id="exp-cost-social" class="form-control" value="0.0" step="0.1" min="0" style="width: 65px; min-width: 65px; padding: 4px 6px;">
                             </div>
                             <select id="exp-eonr-model" class="form-control" style="flex: 1; min-width: 155px;">
@@ -344,7 +344,7 @@
                                     <th style="padding: 6px; border: 1px solid #cbd5e1;">IC EONR</th>
                                     <th style="padding: 6px; border: 1px solid #cbd5e1;">Rend. @ EONR (t/ha)</th>
                                     <th style="padding: 6px; border: 1px solid #cbd5e1;">AONR (kg N/ha)</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">MRTN (/ha)</th>
+                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">MRTN (S/./ha)</th>
                                     <th style="padding: 6px; border: 1px solid #cbd5e1;">R²</th>
                                 </tr>
                             </thead>

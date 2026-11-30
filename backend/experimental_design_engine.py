@@ -699,7 +699,7 @@ class EonrModelCalibrator:
         cost_n_social: float = 0.0,
         model_choice: str = "auto",
         ci_level: float = 0.95,
-        currency: str = "S/",
+        currency: str = "S/.",
     ):
         x = np.asarray(n_rates, dtype=float)
         y = np.asarray(yields, dtype=float)
@@ -1012,7 +1012,7 @@ class SolanumExperimentalDesignEngine:
         cost_soc = float(config.get("cost_n_social", 0.0))
         model_choice = config.get("eonr_model", "auto")
         ci_level = float(config.get("ci_level", 0.95))
-        currency = config.get("currency", "S/")
+        currency = config.get("currency", "S/.")
 
         eonr_global = self.eonr_cal.fit_eonr(
             df["Dosis_N_kg_ha"].values,
