@@ -538,6 +538,144 @@ document.addEventListener("DOMContentLoaded", () => {
                 </tr>
             `).join("");
         }
+
+        renderExpEmmeans(anova.emmeans);
+    }
+
+    function renderExpEmmeans(emmeans) {
+        const wrap = document.getElementById("exp-emmeans-wrap");
+        const secPlotEl = document.getElementById("plot-exp-emmeans-secondary");
+        if (!wrap || !emmeans || typeof Plotly === "undefined") return;
+
+        wrap.style.display = "block";
+        const palette = ["#15803d", "#0369a1", "#b45309", "#7c3aed", "#dc2626", "#0d9488"];
+
+        if (emmeans.design_type === "split_plot" && Array.isArray(emmeans.interaction) && emmeans.interaction.length > 0) {
+            const byA = {};
+            emmeans.interaction.forEach((row) => {
+                if (!byA[row.factor_a]) byA[row.factor_a] = [];
+                byA[row.factor_a].push(row);
+            });
+            const aNames = Object.keys(byA);
+            const nDosesAll = [...new Set(emmeans.interaction.map(r => r.n_dose))].sort((a, b) => a - b);
+            const stepX = nDosesAll.length > 1 ? (nDosesAll[1] - nDosesAll[0]) : 60;
+            const dodgeStep = stepX * 0.045;
+
+            const interTraces = aNames.map((aName, idx) => {
+                const rows = byA[aName].sort((a, b) => a.n_dose - b.n_dose);
+                const offset = (idx - (aNames.length - 1) / 2) * dodgeStep;
+                const col = palette[idx % palette.length];
+                return {
+                    x: rows.map(r => r.n_dose + offset),
+                    y: rows.map(r => r.emmean),
+                    error_y: {
+                        type: "data",
+                        symmetric: false,
+                        array: rows.map(r => +(r.ci_high - r.emmean).toFixed(2)),
+                        arrayminus: rows.map(r => +(r.emmean - r.ci_low).toFixed(2)),
+                        visible: true,
+                        color: col,
+                        thickness: 1.8,
+                        width: 5,
+                    },
+                    mode: "lines+markers",
+                    type: "scatter",
+                    name: aName,
+                    line: { color: col, width: 2.5 },
+                    marker: { color: col, size: 8 },
+                    customdata: rows.map(r => [r.n_dose, r.se, r.ci_low, r.ci_high]),
+                    hovertemplate: `<b>${aName}</b><br>N: %{customdata[0]} kg/ha<br>EMMean: %{y:.2f} t/ha<br>SE: %{customdata[1]:.3f}<br>IC 95%: [%{customdata[2]:.2f}, %{customdata[3]:.2f}]<extra></extra>`,
+                };
+            });
+
+            Plotly.newPlot("plot-exp-emmeans-main", interTraces, {
+                title: "Perfil de Efectos Marginales (EMMeans: Factor A × Dosis N)",
+                xaxis: { title: "Dosis de Nitrógeno (kg N/ha)", tickvals: nDosesAll },
+                yaxis: { title: "EMMean Rendimiento (t/ha) ± IC 95%" },
+                margin: { t: 45, r: 20, b: 60, l: 60 },
+                legend: { orientation: "h", y: -0.22 },
+            }, { responsive: true });
+
+            // Gráfico secundario: EMMeans del Factor A (Parcela Principal) estilo plot(emmeans)
+            if (secPlotEl && Array.isArray(emmeans.factor_a) && emmeans.factor_a.length > 0) {
+                secPlotEl.style.display = "block";
+                const faRows = [...emmeans.factor_a].sort((a, b) => a.emmean - b.emmean);
+                const faTrace = {
+                    y: faRows.map(r => r.nivel),
+                    x: faRows.map(r => r.emmean),
+                    error_x: {
+                        type: "data",
+                        symmetric: false,
+                        array: faRows.map(r => +(r.ci_high - r.emmean).toFixed(2)),
+                        arrayminus: faRows.map(r => +(r.emmean - r.ci_low).toFixed(2)),
+                        visible: true,
+                        color: "#0369a1",
+                        thickness: 2.2,
+                        width: 6,
+                    },
+                    mode: "markers+text",
+                    type: "scatter",
+                    text: faRows.map(r => `${r.emmean} (${r.grupo_tukey})`),
+                    textposition: "top center",
+                    textfont: { size: 12, color: "#0f172a" },
+                    marker: { color: "#15803d", size: 11 },
+                    customdata: faRows.map(r => [r.se, r.ci_low, r.ci_high, r.grupo_tukey]),
+                    hovertemplate: "<b>%{y}</b><br>EMMean: %{x:.2f} t/ha<br>SE: %{customdata[0]:.3f}<br>IC 95%: [%{customdata[1]:.2f}, %{customdata[2]:.2f}]<br>Grupo Tukey: %{customdata[3]}<extra></extra>",
+                };
+                Plotly.newPlot("plot-exp-emmeans-secondary", [faTrace], {
+                    title: "EMMeans — Efecto Marginal Factor A (IC 95% + Tukey)",
+                    xaxis: { title: "EMMean Rendimiento (t/ha)" },
+                    yaxis: { automargin: true },
+                    margin: { t: 45, r: 30, b: 50, l: 95 },
+                    showlegend: false,
+                }, { responsive: true });
+            }
+        } else if (Array.isArray(emmeans.factor_n) && emmeans.factor_n.length > 0) {
+            if (secPlotEl) secPlotEl.style.display = "none";
+            const rows = [...emmeans.factor_n].sort((a, b) => a.n_dose - b.n_dose);
+            const yMax = Math.max(...rows.map(r => r.ci_high));
+            const yMin = Math.min(...rows.map(r => r.ci_low));
+            const pad = Math.max(0.8, (yMax - yMin) * 0.14);
+
+            const emmTrace = {
+                x: rows.map(r => r.n_dose),
+                y: rows.map(r => r.emmean),
+                error_y: {
+                    type: "data",
+                    symmetric: false,
+                    array: rows.map(r => +(r.ci_high - r.emmean).toFixed(2)),
+                    arrayminus: rows.map(r => +(r.emmean - r.ci_low).toFixed(2)),
+                    visible: true,
+                    color: "#0369a1",
+                    thickness: 2,
+                    width: 6,
+                },
+                mode: "lines+markers",
+                type: "scatter",
+                name: "EMMean ± IC 95%",
+                line: { color: "#15803d", width: 2.5 },
+                marker: { color: "#15803d", size: 9 },
+                customdata: rows.map(r => [r.se, r.ci_low, r.ci_high, r.grupo_tukey]),
+                hovertemplate: "<b>%{x} kg N/ha</b><br>EMMean: %{y:.2f} t/ha<br>SE: %{customdata[0]:.3f}<br>IC 95%: [%{customdata[1]:.2f}, %{customdata[2]:.2f}]<br>Grupo Tukey: %{customdata[3]}<extra></extra>",
+            };
+
+            const annotations = rows.map(r => ({
+                x: r.n_dose,
+                y: r.ci_high + pad * 0.35,
+                text: `<b>${r.grupo_tukey}</b>`,
+                showarrow: false,
+                font: { size: 12, color: "#0369a1" },
+            }));
+
+            Plotly.newPlot("plot-exp-emmeans-main", [emmTrace], {
+                title: "Efectos Marginales Estimados (EMMeans ± IC 95%) & Grupos Tukey",
+                xaxis: { title: "Dosis de Nitrógeno (kg N/ha)", tickvals: rows.map(r => r.n_dose) },
+                yaxis: { title: "EMMean Rendimiento (t/ha)", range: [yMin - pad * 0.5, yMax + pad] },
+                annotations,
+                margin: { t: 45, r: 20, b: 50, l: 60 },
+                showlegend: false,
+            }, { responsive: true });
+        }
     }
 
     function renderExpEonr(eonr, eonrByFactorA) {

@@ -499,6 +499,68 @@ class AgroAnovaAnalyzer:
             b_means_dict = {f"{float(k):g} kg N/ha": float(v) for k, v in b_stats["mean"].items()}
             letters_b = self._assign_letters(b_means_dict, hsd_b)
 
+            t_a = float(stats.t.ppf(0.975, df_err_a))
+            t_b = float(stats.t.ppf(0.975, df_err_b))
+            se_mean_a = math.sqrt(ms_err_a / max(1, n_per_a))
+            se_mean_b = math.sqrt(ms_err_b / max(1, n_per_b))
+
+            emmeans_factor_a = [
+                {
+                    "nivel": str(k),
+                    "emmean": round(float(v), 2),
+                    "se": round(se_mean_a, 3),
+                    "df": int(df_err_a),
+                    "ci_low": round(float(v) - t_a * se_mean_a, 2),
+                    "ci_high": round(float(v) + t_a * se_mean_a, 2),
+                    "grupo_tukey": letters_a[str(k)],
+                }
+                for k, v in a_stats["mean"].items()
+            ]
+            emmeans_factor_n = [
+                {
+                    "nivel": f"{float(k):g} kg N/ha",
+                    "n_dose": float(k),
+                    "emmean": round(float(v), 2),
+                    "se": round(se_mean_b, 3),
+                    "df": int(df_err_b),
+                    "ci_low": round(float(v) - t_b * se_mean_b, 2),
+                    "ci_high": round(float(v) + t_b * se_mean_b, 2),
+                    "grupo_tukey": letters_b[f"{float(k):g} kg N/ha"],
+                }
+                for k, v in sorted(b_stats["mean"].items(), key=lambda kv: float(kv[0]))
+            ]
+
+            # EMMeans de interacción (Factor A x Dosis N) con varianza combinada y gl Satterthwaite
+            ms_cell = (ms_err_a + max(0, b_cnt - 1) * ms_err_b) / max(1, b_cnt)
+            se_cell = math.sqrt(ms_cell / max(1, r))
+            num_df = (ms_err_a + max(0, b_cnt - 1) * ms_err_b) ** 2
+            den_df = (ms_err_a ** 2) / max(1, df_err_a) + ((max(0, b_cnt - 1) * ms_err_b) ** 2) / max(1, df_err_b)
+            df_satt = max(1.0, num_df / max(1e-12, den_df))
+            t_cell = float(stats.t.ppf(0.975, df_satt))
+
+            emmeans_interaction = []
+            for a_val in a_levels:
+                sub_a = df[df["Factor_A"] == a_val]
+                cell_means = sub_a.groupby("Dosis_N_kg_ha")["Rendimiento_t_ha"].mean()
+                for n_val in sorted(cell_means.index):
+                    m_val = float(cell_means.loc[n_val])
+                    emmeans_interaction.append({
+                        "factor_a": str(a_val),
+                        "n_dose": float(n_val),
+                        "emmean": round(m_val, 2),
+                        "se": round(se_cell, 3),
+                        "df": round(df_satt, 1),
+                        "ci_low": round(m_val - t_cell * se_cell, 2),
+                        "ci_high": round(m_val + t_cell * se_cell, 2),
+                    })
+
+            emmeans_data = {
+                "design_type": "split_plot",
+                "factor_a": emmeans_factor_a,
+                "factor_n": emmeans_factor_n,
+                "interaction": emmeans_interaction,
+            }
+
             mean_comparisons = {
                 "factor_a": {
                     "hsd_val": round(hsd_a, 3),
@@ -562,6 +624,29 @@ class AgroAnovaAnalyzer:
             n_means_dict = {f"{float(k):g} kg N/ha": float(v) for k, v in n_stats["mean"].items()}
             letters_n = self._assign_letters(n_means_dict, hsd_val)
 
+            t_err = float(stats.t.ppf(0.975, df_err))
+            emmeans_factor_n = []
+            for k, row_st in sorted(n_stats.iterrows(), key=lambda kv: float(kv[0])):
+                cnt = max(1.0, float(row_st["count"]))
+                m_val = float(row_st["mean"])
+                se_val = math.sqrt(ms_err / cnt)
+                lbl = f"{float(k):g} kg N/ha"
+                emmeans_factor_n.append({
+                    "nivel": lbl,
+                    "n_dose": float(k),
+                    "emmean": round(m_val, 2),
+                    "se": round(se_val, 3),
+                    "df": int(df_err),
+                    "ci_low": round(m_val - t_err * se_val, 2),
+                    "ci_high": round(m_val + t_err * se_val, 2),
+                    "grupo_tukey": letters_n[lbl],
+                })
+
+            emmeans_data = {
+                "design_type": "rcbd",
+                "factor_n": emmeans_factor_n,
+            }
+
             mean_comparisons = {
                 "factor_n": {
                     "hsd_val": round(hsd_val, 3),
@@ -582,6 +667,7 @@ class AgroAnovaAnalyzer:
             "anova_table": anova_rows,
             "contrasts_table": contrasts,
             "mean_comparisons": mean_comparisons,
+            "emmeans": emmeans_data,
         }
 
 
