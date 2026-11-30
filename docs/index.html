@@ -1,453 +1,397 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>crop-N — Optimización de Nitrógeno (Diseños Experimentales, ANOVA &amp; EONR)</title>
+    <title>crop-N — Optimización de Nitrógeno (ANOVA &amp; EONR)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./style.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="./config.js"></script>
 </head>
 <body>
 
-    <!-- 1. TOP HEADER -->
-    <header class="top-header">
-        <div class="logo-container">
-            <img src="./logo.png" alt="crop-N Logo" class="logo-img">
-            <span class="logo-text">crop-N<sup>pySolanum</sup></span>
-        </div>
-
-        <div class="tabs-container">
-            <div class="model-tab">
-                <span>Optimización de Nitrógeno (EONR &amp; ANOVA)</span>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-name">crop-N</span>
+                <span class="brand-sub">Diseño Experimental, ANOVA &amp; EONR</span>
             </div>
-        </div>
 
-        <div class="header-right">
-            <button type="button" id="api-status-pill" class="api-status-pill waking" title="Haz clic para configurar la URL de la API">
-                <span class="api-dot"></span>
-                <span id="api-status-text">Conectando API...</span>
-            </button>
+            <div class="topbar-controls">
+                <button type="button" id="api-status-pill" class="pill-btn waking" title="Configurar servidor API">
+                    <span class="api-dot"></span>
+                    <span id="api-status-text">Conectando API...</span>
+                </button>
+                <button type="button" id="btn-theme-toggle" class="icon-btn" title="Cambiar tema (Oscuro / Claro)" aria-label="Cambiar tema">
+                    <svg id="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg id="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- 2. MAIN LAYOUT -->
-    <div class="main-wrapper">
+    <main class="container">
 
-        <!-- SIDEBAR -->
-        <aside class="sidebar">
-            <div>
-                <ul class="nav-links">
-                    <li id="nav-exp-design" class="nav-item active">
-                        <span>Optimización de Nitrógeno</span>
-                        <span class="nav-arrow">❯</span>
-                    </li>
-                    <li id="nav-log" class="nav-item">
-                        <span>Log</span>
-                        <span class="nav-arrow">❯</span>
-                    </li>
-                </ul>
-
-                <div class="sidebar-divider"></div>
-
-                <div class="sidebar-actions">
-                    <input type="file" id="file-input-load-params" accept=".json" style="display: none;">
-                    <a id="btn-load-params" class="action-link" title="Cargar archivo JSON de parámetros y datos">
-                        <span>📁</span>
-                        <span>Load parameters from file</span>
-                    </a>
-                    <a id="btn-save-params" class="action-link" title="Guardar parámetros actuales en archivo JSON">
-                        <span>💾</span>
-                        <span>Save as...</span>
-                    </a>
-                    <a id="btn-download-excel-sidebar" class="action-link" title="Descargar plantilla o tabla actual en formato Excel (.xlsx)">
-                        <span>📊</span>
-                        <span>Descargar Excel (.xlsx)</span>
-                    </a>
-                    <a id="btn-open-about" class="action-link" title="Acerca de crop-N">
-                        <span>ℹ️</span>
-                        <span>About crop-N</span>
-                    </a>
+        <!-- 1. CONFIGURACIÓN DEL ENSAYO -->
+        <section class="surface">
+            <div class="surface-header">
+                <div>
+                    <h1 class="surface-title">Configuración del Ensayo</h1>
+                    <p class="surface-subtitle">Diseño experimental (DBCA / Split-Plot), registro de rendimientos y calibración económica en S/.</p>
+                </div>
+                <div class="action-group">
+                    <button type="button" id="btn-exp-load-demo" class="btn btn-ghost">Cargar demo Papa × N</button>
+                    <button type="button" id="btn-exp-download-excel" class="btn">Plantilla .xlsx</button>
                 </div>
             </div>
 
-            <div class="sidebar-bottom">
-                <button id="btn-run-anova" class="btn-run" type="button">Análisis de Varianza</button>
-                <button id="btn-run-eonr" class="btn-run btn-run-secondary" type="button">Calibración EONR</button>
+            <div class="config-grid">
+                <div class="field col-span-6">
+                    <label class="field-label" for="exp-design-type">Diseño experimental</label>
+                    <select id="exp-design-type" class="select">
+                        <option value="rcbd">DBCA — Bloques Completos al Azar (Solo Nitrógeno)</option>
+                        <option value="split_plot">Split-Plot — Parcelas Divididas (Factor A × Nitrógeno)</option>
+                    </select>
+                </div>
+
+                <div class="field col-span-3">
+                    <label class="field-label" for="exp-blocks">Bloques</label>
+                    <select id="exp-blocks" class="select">
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                    </select>
+                </div>
+
+                <div class="field col-span-3">
+                    <label class="field-label" for="exp-seed">Semilla</label>
+                    <input type="number" id="exp-seed" class="input" value="42" min="0">
+                </div>
+
+                <div class="field col-span-6">
+                    <label class="field-label" for="exp-n-levels">
+                        <span>Niveles de nitrógeno</span>
+                        <span class="field-hint">kg N/ha</span>
+                    </label>
+                    <input type="text" id="exp-n-levels" class="input" value="0, 60, 120, 180, 240, 300" placeholder="0, 60, 120, 180, 240, 300">
+                </div>
+
+                <div class="field col-span-6">
+                    <label class="field-label" for="exp-n-symbols">
+                        <span>Símbolos N (opcional)</span>
+                        <span class="field-hint">para croquis DBCA</span>
+                    </label>
+                    <input type="text" id="exp-n-symbols" class="input" value="" placeholder="N0, N1, N2...">
+                </div>
+
+                <!-- Factor A (solo Split-Plot) -->
+                <div id="row-exp-factor-a" class="col-span-12 config-grid" style="display: none;">
+                    <div class="field col-span-3">
+                        <label class="field-label" for="exp-factor-a-name">Factor A (parcela principal)</label>
+                        <input type="text" id="exp-factor-a-name" class="input" value="Variedad" placeholder="Variedad">
+                    </div>
+                    <div class="field col-span-6">
+                        <label class="field-label" for="exp-factor-a-levels">Niveles del Factor A</label>
+                        <input type="text" id="exp-factor-a-levels" class="input" value="Yungay, Canchán, Única" placeholder="Nivel 1, Nivel 2...">
+                    </div>
+                    <div class="field col-span-3">
+                        <label class="field-label" for="exp-factor-a-symbols">Símbolos (opcional)</label>
+                        <input type="text" id="exp-factor-a-symbols" class="input" value="" placeholder="Yu, Ca, Un">
+                    </div>
+                </div>
+
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-plot-length">Largo parcela <span class="field-hint">m</span></label>
+                    <input type="number" id="exp-plot-length" class="input" value="6.0" step="0.5" min="1">
+                </div>
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-plot-width">Ancho parcela <span class="field-hint">m</span></label>
+                    <input type="number" id="exp-plot-width" class="input" value="3.6" step="0.2" min="1">
+                </div>
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-border">Borde <span class="field-hint">m</span></label>
+                    <input type="number" id="exp-border" class="input" value="0.9" step="0.1" min="0">
+                </div>
+
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-price-product">Precio <span class="field-hint">S/./t</span></label>
+                    <input type="number" id="exp-price-product" class="input" value="850" step="10" min="1">
+                </div>
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-cost-n">Costo N <span class="field-hint">S/./kg</span></label>
+                    <input type="number" id="exp-cost-n" class="input" value="4.8" step="0.1" min="0.1">
+                </div>
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-cost-social">Social <span class="field-hint">S/./kg</span></label>
+                    <input type="number" id="exp-cost-social" class="input" value="0.0" step="0.1" min="0">
+                </div>
+
+                <div class="field col-span-4">
+                    <label class="field-label" for="exp-eonr-model">Modelo de respuesta EONR</label>
+                    <select id="exp-eonr-model" class="select">
+                        <option value="auto">Auto (Mayor R²)</option>
+                        <option value="quad_plateau">Quadratic-Plateau</option>
+                        <option value="quadratic">Quadratic</option>
+                    </select>
+                </div>
+
+                <div class="field col-span-2">
+                    <label class="field-label" for="exp-ci-level">Confianza</label>
+                    <select id="exp-ci-level" class="select">
+                        <option value="0.95">IC 95%</option>
+                        <option value="0.90">IC 90%</option>
+                    </select>
+                </div>
+
+                <div class="field col-span-6">
+                    <label class="field-label" for="exp-data-file">
+                        <span>Importar datos de campo</span>
+                        <span class="field-hint">.xlsx / .csv</span>
+                    </label>
+                    <input type="file" id="exp-data-file" class="input" accept=".xlsx,.xls,.csv">
+                </div>
             </div>
-        </aside>
 
-        <!-- CONTENT AREA -->
-        <main class="content-area">
+            <div class="action-bar">
+                <span id="exp-data-status" class="status-note">Genera un croquis, sube tu Excel o carga el demo para comenzar.</span>
+                <div class="action-group">
+                    <button type="button" id="btn-exp-generate-layout" class="btn">Generar croquis</button>
+                    <button type="button" id="btn-run-analyze" class="btn btn-primary">Analizar (ANOVA &amp; EONR)</button>
+                </div>
+            </div>
+        </section>
 
-            <!-- PANEL PRINCIPAL: DISEÑOS EXPERIMENTALES & EONR -->
-            <section id="tab-exp-design" class="tab-panel active">
-                <div class="form-table">
+        <div id="exp-df-warning" class="alert alert-warn" style="display: none;"></div>
 
-                    <!-- BANNER METODOLÓGICO -->
-                    <div class="form-row section-header-row" style="background: #f0fdf4; border-left: 4px solid #15803d;">
-                        <div class="col-label" style="color: #14532d; font-weight: 700; width: auto;">
-                            🧪 Optimización de Nitrógeno — Diseños Experimentales (DBCA / Split-Plot), ANOVA &amp; EONR
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Diseña ensayos de fertilización nitrogenada (DBCA o Split-Plot), visualiza el croquis espacial a la izquierda, ingresa rendimientos directamente en la tabla a la derecha o desde un Excel de campo, y ejecuta ANOVA y calibración EONR por separado desde el panel izquierdo.">i</button>
-                        </div>
-                        <div class="col-input"></div>
+        <!-- 2. CROQUIS Y TABLA DE CAMPO -->
+        <section id="exp-layout-section" class="surface" style="display: none;">
+            <div class="surface-header">
+                <div>
+                    <h2 class="surface-title">1. Croquis Experimental &amp; Registro de Rendimientos</h2>
+                    <p id="exp-layout-summary" class="surface-subtitle tabular"></p>
+                </div>
+            </div>
+
+            <div class="layout-split">
+                <div class="inner-panel">
+                    <div class="inner-panel-head">
+                        <span>Croquis espacial (Desplot)</span>
+                        <span>Clic en parcela para editar</span>
                     </div>
-
-                    <!-- INPUT 1: TIPO DE DISEÑO, BLOQUES Y SEMILLA -->
-                    <div class="form-row">
-                        <div class="col-label">
-                            Diseño Experimental <span class="type-hint">(DBCA / Split-Plot)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="DBCA: Diseño de Bloques Completos al Azar (solo niveles de N). Split-Plot: Parcelas Divididas con una variable adicional (Factor A en parcela principal y N en subparcela).">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
-                            <select id="exp-design-type" class="form-control" style="flex: 1.6; min-width: 240px;">
-                                <option value="rcbd">DBCA — Bloques Completos al Azar (Solo Nitrógeno)</option>
-                                <option value="split_plot">Split-Plot — Parcelas Divididas (Factor A × Nitrógeno)</option>
-                            </select>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Bloques:</span>
-                                <select id="exp-blocks" class="form-control" style="width: 68px; min-width: 68px; padding: 4px 6px;">
-                                    <option value="3">3</option>
-                                    <option value="4" selected>4</option>
-                                    <option value="5">5</option>
-                                    <option value="6">6</option>
-                                    <option value="7">7</option>
-                                </select>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Semilla:</span>
-                                <input type="number" id="exp-seed" class="form-control" value="42" min="0" style="width: 68px; min-width: 68px; padding: 4px 6px;">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- INPUT 2: NIVELES DE NITRÓGENO -->
-                    <div class="form-row">
-                        <div class="col-label">
-                            Niveles de Nitrógeno <span class="type-hint">(kg N/ha)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Lista separada por comas de dosis de nitrógeno y sus símbolos opcionales para el croquis DBCA.">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
-                            <input type="text" id="exp-n-levels" class="form-control" value="0, 60, 120, 180, 240, 300" placeholder="0, 60, 120, 180, 240, 300" style="flex: 1.5; min-width: 200px;">
-                            <input type="text" id="exp-n-symbols" class="form-control" value="" placeholder="Símbolos N (opc., ej: N0, N1, N2...)" style="flex: 1; min-width: 170px;">
-                            <button type="button" id="btn-exp-generate-layout" class="btn-secondary" style="background: #15803d; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; white-space: nowrap;">Generar Croquis</button>
-                            <button type="button" id="btn-exp-download-excel" class="btn-secondary" style="background: #f8fafc; color: #0f172a; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; white-space: nowrap;" title="Descargar plantilla Excel con el croquis y los rendimientos actuales">📥 Plantilla Excel</button>
-                        </div>
-                    </div>
-
-                    <!-- INPUT 3: FACTOR A (SOLO SPLIT-PLOT) -->
-                    <div class="form-row" id="row-exp-factor-a" style="display: none;">
-                        <div class="col-label">
-                            Variable Adicional — Factor A <span class="type-hint">(Parcela Principal)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Nombre del factor adicional en parcela principal (ej. Variedad, Lámina de Riego), sus niveles y los símbolos personalizados que aparecerán en el croquis.">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
-                            <input type="text" id="exp-factor-a-name" class="form-control" value="Variedad" placeholder="Ej: Variedad" style="flex: 0.6; min-width: 120px;">
-                            <input type="text" id="exp-factor-a-levels" class="form-control" value="Yungay, Canchán, Única" placeholder="Nivel 1, Nivel 2, ..." style="flex: 1.2; min-width: 180px;">
-                            <input type="text" id="exp-factor-a-symbols" class="form-control" value="" placeholder="Símbolos (ej: Yu, Ca, Un)" style="flex: 0.9; min-width: 150px;">
-                        </div>
-                    </div>
-
-                    <!-- INPUT 4: DIMENSIONES DE PARCELA & BORDE -->
-                    <div class="form-row">
-                        <div class="col-label">
-                            Dimensiones de Parcela <span class="type-hint">(m)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Largo, ancho y borde no muestreado de cada unidad experimental para calcular el área útil neta.">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 10px; flex-wrap: wrap;">
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Largo:</span>
-                                <input type="number" id="exp-plot-length" class="form-control" value="6.0" step="0.5" min="1" style="width: 72px; min-width: 72px; padding: 4px 6px;">
-                            </div>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Ancho:</span>
-                                <input type="number" id="exp-plot-width" class="form-control" value="3.6" step="0.2" min="1" style="width: 72px; min-width: 72px; padding: 4px 6px;">
-                            </div>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Borde:</span>
-                                <input type="number" id="exp-border" class="form-control" value="0.9" step="0.1" min="0" style="width: 72px; min-width: 72px; padding: 4px 6px;">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- INPUT 5: PARÁMETROS ECONÓMICOS & MODELO EONR -->
-                    <div class="form-row">
-                        <div class="col-label">
-                            Parámetros Económicos &amp; EONR <span class="type-hint">(S/., Modelo)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Precio de venta del cultivo (S/./t), costo del fertilizante N (S/./kg N), costo social ambiental opcional (S/./kg N), modelo de respuesta (Quadratic-Plateau o Quadratic) y nivel de confianza.">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Precio (S/./t):</span>
-                                <input type="number" id="exp-price-product" class="form-control" value="850" step="10" min="1" style="width: 80px; min-width: 80px; padding: 4px 6px;">
-                            </div>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Costo N (S/./kg):</span>
-                                <input type="number" id="exp-cost-n" class="form-control" value="4.8" step="0.1" min="0.1" style="width: 70px; min-width: 70px; padding: 4px 6px;">
-                            </div>
-                            <div style="display:flex; align-items:center; gap:4px;">
-                                <span style="font-size:11px; font-weight:700; color:#475569;">Social (S/./kg):</span>
-                                <input type="number" id="exp-cost-social" class="form-control" value="0.0" step="0.1" min="0" style="width: 65px; min-width: 65px; padding: 4px 6px;">
-                            </div>
-                            <select id="exp-eonr-model" class="form-control" style="flex: 1; min-width: 155px;">
-                                <option value="auto">Auto (Mayor R²)</option>
-                                <option value="quad_plateau">Quadratic-Plateau</option>
-                                <option value="quadratic">Quadratic</option>
-                            </select>
-                            <select id="exp-ci-level" class="form-control" style="width: 90px; min-width: 90px;">
-                                <option value="0.95">IC 95%</option>
-                                <option value="0.90">IC 90%</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- INPUT 6: CARGAR EXCEL DE CAMPO O DEMO -->
-                    <div class="form-row">
-                        <div class="col-label">
-                            Datos de Campo <span class="type-hint">(.xlsx / .csv)</span>
-                        </div>
-                        <div class="col-info">
-                            <button type="button" class="info-btn" data-tooltip="Ingresa los rendimientos directamente en la tabla de la derecha del croquis, o carga un Excel/CSV de campo (con columnas Bloque, Dosis_N_kg_ha, Rendimiento_t_ha y Factor_A si es Split-Plot).">i</button>
-                        </div>
-                        <div class="col-input" style="gap: 8px; flex-wrap: wrap;">
-                            <input type="file" id="exp-data-file" class="form-control" accept=".xlsx,.xls,.csv" style="flex: 1.4; min-width: 220px;">
-                            <button type="button" id="btn-exp-load-demo" class="btn-secondary" style="background: #0369a1; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; white-space: nowrap;">Cargar Demo Papa × N</button>
-                            <span id="exp-data-status" style="font-size: 12px; color: #64748b; width: 100%;"></span>
-                        </div>
-                    </div>
-
+                    <div id="exp-desplot-container" class="desplot-wrap"></div>
                 </div>
 
-                <!-- Alerta de grados de libertad del error -->
-                <div id="exp-df-warning" style="display: none; background: #fef3c7; border-left: 4px solid #d97706; color: #92400e; padding: 10px 14px; border-radius: 6px; margin: 12px 0; font-size: 13px;"></div>
-
-                <!-- BLOQUE 1: CROQUIS EXPERIMENTAL (IZQUIERDA) + TABLA EDITABLE DE RENDIMIENTOS (DERECHA) -->
-                <div id="exp-layout-section" style="display: none; margin-top: 16px;">
-                    <h4 style="margin: 0 0 10px 0; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
-                        1. Croquis Experimental de Campo &amp; Registro de Rendimientos (<span id="exp-layout-summary"></span>)
-                    </h4>
-                    <div class="exp-layout-grid" style="display: grid; grid-template-columns: minmax(420px, 1.15fr) minmax(360px, 1fr); gap: 16px; align-items: start;">
-                        <!-- IZQUIERDA: DESPLOT -->
-                        <div id="exp-desplot-container" style="background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; overflow-x: auto;"></div>
-
-                        <!-- DERECHA: TABLA EDITABLE DEL MISMO PLOT -->
-                        <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden;">
-                            <div style="background: #f8fafc; padding: 8px 10px; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center;">
-                                <span style="font-size: 12px; font-weight: 700; color: #334155;">Tabla de Campo (Editable: Rendimiento t/ha)</span>
-                                <span id="exp-table-filled-count" style="font-size: 11px; color: #64748b;">0 / 0 con datos</span>
-                            </div>
-                            <div style="max-height: 460px; overflow-y: auto;">
-                                <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                                    <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 2;">
-                                        <tr style="text-align: left;">
-                                            <th style="padding: 6px 8px; border-bottom: 1px solid #cbd5e1;">Parcela</th>
-                                            <th style="padding: 6px 8px; border-bottom: 1px solid #cbd5e1;">Bloque</th>
-                                            <th id="exp-th-factor-a" style="padding: 6px 8px; border-bottom: 1px solid #cbd5e1; display: none;">Factor A</th>
-                                            <th style="padding: 6px 8px; border-bottom: 1px solid #cbd5e1;">N (kg/ha)</th>
-                                            <th style="padding: 6px 8px; border-bottom: 1px solid #cbd5e1;">Rend. (t/ha)</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="exp-plots-tbody"></tbody>
-                                </table>
-                            </div>
-                        </div>
+                <div class="inner-panel">
+                    <div class="inner-panel-head">
+                        <span>Rendimiento por parcela (t/ha)</span>
+                        <span id="exp-table-filled-count" class="tabular">0 / 0 con datos</span>
                     </div>
-                </div>
-
-                <!-- BLOQUE 2: ANOVA, Contrastes Ortogonales y Comparación de Medias -->
-                <div id="exp-anova-section" style="display: none; margin-top: 22px;">
-                    <h4 style="margin: 0 0 8px 0; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">2. Análisis de Varianza (ANOVA), Contrastes Ortogonales &amp; Separación de Medias</h4>
-                    <div id="exp-anova-kpis" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;"></div>
-                    <div style="overflow-x: auto; margin-bottom: 14px;">
-                        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                            <thead>
-                                <tr style="background: #f1f5f9; text-align: left;">
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">Fuente de Variación</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">GL</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">SC</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">CM</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">F</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">p-valor</th>
-                                    <th style="padding: 8px; border: 1px solid #cbd5e1;">Sig.</th>
+                    <div class="table-scroll-y">
+                        <table class="data-table">
+                            <thead class="sticky">
+                                <tr>
+                                    <th>Parcela</th>
+                                    <th>Bloque</th>
+                                    <th id="exp-th-factor-a" style="display: none;">Factor A</th>
+                                    <th>N (kg/ha)</th>
+                                    <th>Rend. (t/ha)</th>
                                 </tr>
                             </thead>
-                            <tbody id="exp-anova-tbody"></tbody>
+                            <tbody id="exp-plots-tbody"></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+        </section>
 
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px;">
-                        <div style="overflow-x: auto;">
-                            <h5 style="margin: 0 0 6px 0; color: #334155;">Contrastes Polinomiales Ortogonales (Nitrógeno)</h5>
-                            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                                <thead>
-                                    <tr style="background: #f1f5f9; text-align: left;">
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">Tendencia</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">GL</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">SC</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">F</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">p-valor</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">Sig.</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="exp-contrasts-tbody"></tbody>
-                            </table>
+        <!-- 3. ANOVA, COMPARACIÓN DE MEDIAS & EMMEANS -->
+        <section id="exp-anova-section" class="surface" style="display: none;">
+            <div class="surface-header">
+                <div>
+                    <h2 class="surface-title">2. Análisis de Varianza (ANOVA) &amp; Efectos Marginales</h2>
+                    <p class="surface-subtitle">Tabla ANOVA, contrastes polinomiales ortogonales, separación de medias Tukey HSD / LSD y EMMeans.</p>
+                </div>
+            </div>
+
+            <div id="exp-anova-kpis" class="kpi-grid"></div>
+
+            <div class="inner-panel" style="margin-bottom: 16px;">
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fuente de Variación</th>
+                                <th>GL</th>
+                                <th>SC</th>
+                                <th>CM</th>
+                                <th>F</th>
+                                <th>p-valor</th>
+                                <th>Sig.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exp-anova-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col-grid" style="margin-bottom: 16px;">
+                <div class="inner-panel">
+                    <div class="inner-panel-head">
+                        <span>Contrastes Polinomiales Ortogonales (N)</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tendencia</th>
+                                    <th>GL</th>
+                                    <th>SC</th>
+                                    <th>F</th>
+                                    <th>p-valor</th>
+                                    <th>Sig.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exp-contrasts-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="inner-panel">
+                    <div class="inner-panel-head">
+                        <span>Comparación de Medias — Dosis N</span>
+                        <span id="exp-posthoc-title" class="tabular">Tukey HSD</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Dosis N</th>
+                                    <th>Media (t/ha)</th>
+                                    <th>Grupo Tukey</th>
+                                </tr>
+                            </thead>
+                            <tbody id="exp-posthoc-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Split-Plot: Factor A & Combinación Factor A × Dosis N -->
+            <div id="exp-split-posthoc-wrap" style="display: none; margin-bottom: 16px;">
+                <div id="exp-interaction-notice" class="alert" style="margin-bottom: 12px;"></div>
+                <div class="two-col-grid">
+                    <div class="inner-panel">
+                        <div class="inner-panel-head">
+                            <span>Comparación de Medias — Factor A</span>
+                            <span id="exp-posthoc-fa-title" class="tabular">Tukey HSD</span>
                         </div>
-                        <div style="overflow-x: auto;">
-                            <h5 style="margin: 0 0 6px 0; color: #334155;">Comparación de Medias — Dosis N (<span id="exp-posthoc-title">Tukey HSD</span>)</h5>
-                            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <div class="table-scroll">
+                            <table class="data-table">
                                 <thead>
-                                    <tr style="background: #f1f5f9; text-align: left;">
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">Nivel / Dosis N</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">Media (t/ha)</th>
-                                        <th style="padding: 6px; border: 1px solid #cbd5e1;">Grupo Tukey</th>
+                                    <tr>
+                                        <th>Factor A</th>
+                                        <th>Media (t/ha)</th>
+                                        <th>Grupo Tukey</th>
                                     </tr>
                                 </thead>
-                                <tbody id="exp-posthoc-tbody"></tbody>
+                                <tbody id="exp-posthoc-fa-tbody"></tbody>
                             </table>
                         </div>
                     </div>
 
-                    <!-- COMPARACIÓN DE MEDIAS SPLIT-PLOT: FACTOR A & COMBINACIÓN FACTOR A × DOSIS N -->
-                    <div id="exp-split-posthoc-wrap" style="display: none; margin-top: 16px;">
-                        <div id="exp-interaction-notice" style="padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;"></div>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start;">
-                            <div id="exp-posthoc-factor-a-wrap" style="overflow-x: auto;">
-                                <h5 style="margin: 0 0 6px 0; color: #334155;">Comparación de Medias — Factor A (<span id="exp-posthoc-fa-title">Tukey HSD</span>)</h5>
-                                <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                                    <thead>
-                                        <tr style="background: #f1f5f9; text-align: left;">
-                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Factor A</th>
-                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Media (t/ha)</th>
-                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Grupo Tukey</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="exp-posthoc-fa-tbody"></tbody>
-                                </table>
-                            </div>
-                            <div id="exp-posthoc-interaction-wrap" style="overflow-x: auto;">
-                                <h5 style="margin: 0 0 6px 0; color: #334155;">Combinación Factor A × Dosis N (<span id="exp-posthoc-ab-title">Tukey HSD</span>)</h5>
-                                <div style="max-height: 320px; overflow-y: auto;">
-                                    <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                                        <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 1;">
-                                            <tr style="text-align: left;">
-                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Factor A</th>
-                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Dosis N</th>
-                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Media (t/ha)</th>
-                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Grupo Tukey</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="exp-posthoc-ab-tbody"></tbody>
-                                    </table>
-                                </div>
-                            </div>
+                    <div class="inner-panel">
+                        <div class="inner-panel-head">
+                            <span>Combinación Factor A × Dosis N</span>
+                            <span id="exp-posthoc-ab-title" class="tabular">Tukey HSD</span>
                         </div>
-                    </div>
-
-                    <!-- EMMEANS: EFECTOS MARGINALES ESTIMADOS -->
-                    <div id="exp-emmeans-wrap" style="display: none; margin-top: 18px;">
-                        <h5 style="margin: 0 0 8px 0; color: #1e293b;">Efectos Marginales Estimados (EMMeans ± IC 95% &amp; Letras Tukey)</h5>
-                        <div id="exp-emmeans-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px;">
-                            <div id="plot-exp-emmeans-main" style="width: 100%; height: 370px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;"></div>
-                            <div id="plot-exp-emmeans-secondary" style="display: none; width: 100%; height: 370px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;"></div>
+                        <div class="table-scroll-y" style="max-height: 320px;">
+                            <table class="data-table">
+                                <thead class="sticky">
+                                    <tr>
+                                        <th>Factor A</th>
+                                        <th>Dosis N</th>
+                                        <th>Media (t/ha)</th>
+                                        <th>Grupo Tukey</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="exp-posthoc-ab-tbody"></tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
-
-                <!-- BLOQUE 3: Calibración EONR & MRTN -->
-                <div id="exp-eonr-section" style="display: none; margin-top: 22px;">
-                    <h4 style="margin: 0 0 8px 0; color: #1e293b; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">3. Calibración EONR (Economic Optimum Nitrogen Rate — Nigon et al. 2019)</h4>
-                    <div id="exp-eonr-kpis" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;"></div>
-                    <div id="exp-eonr-factor-a-table-wrap" style="display: none; overflow-x: auto; margin-bottom: 14px;">
-                        <h5 style="margin: 0 0 6px 0; color: #334155;">EONR Calibrado por Nivel de Factor A</h5>
-                        <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
-                            <thead>
-                                <tr style="background: #f1f5f9; text-align: left;">
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">Nivel Factor A</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">Modelo</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">EONR (kg N/ha)</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">IC EONR</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">Rend. @ EONR (t/ha)</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">AONR (kg N/ha)</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">MRTN (S/./ha)</th>
-                                    <th style="padding: 6px; border: 1px solid #cbd5e1;">R²</th>
-                                </tr>
-                            </thead>
-                            <tbody id="exp-eonr-factor-a-tbody"></tbody>
-                        </table>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px;">
-                        <div id="plot-exp-eonr" style="width: 100%; height: 400px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;"></div>
-                        <div id="plot-exp-mrtn" style="width: 100%; height: 400px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff;"></div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- PANEL LOG -->
-            <section id="tab-log" class="tab-panel">
-                <div class="log-header">
-                    <h3 style="font-size: 16px; color: #1e293b;">Consola de Ejecución &amp; API</h3>
-                    <span id="log-status-badge" class="log-status-badge status-idle">Listo</span>
-                </div>
-                <div id="log-console" class="log-console">[SISTEMA] crop-N inicializado.</div>
-                <div class="log-footer">
-                    <button type="button" id="btn-clear-log" class="btn-secondary">Limpiar Log</button>
-                </div>
-            </section>
-
-        </main>
-    </div>
-
-    <!-- MODAL ABOUT -->
-    <div id="modal-about" class="modal-backdrop">
-        <div class="modal-card">
-            <h3>🧪 crop-N — Optimización de Nitrógeno</h3>
-            <p>
-                Módulo web independiente extraído de <strong>pySolanum</strong> para el diseño de experimentos
-                de fertilización nitrogenada (<strong>DBCA / Split-Plot</strong>), Análisis de Varianza
-                (<strong>ANOVA</strong> con contrastes polinomiales ortogonales y comparación de medias
-                <strong>Tukey HSD / LSD</strong>) y calibración de la Dosis Económica Óptima de Nitrógeno
-                (<strong>EONR, AONR y MRTN</strong>).
-            </p>
-            <p>
-                <strong>Metodología:</strong> Gomez &amp; Gomez (1984), Little &amp; Hills (1978), Petersen (1994) y
-                Nigon et al. (2019, <em>Computers and Electronics in Agriculture</em>, 167: 105030).
-            </p>
-            <p style="font-size: 12px; color: #64748b;">
-                Frontend estático en GitHub Pages + Backend Python (FastAPI + SciPy/Pandas/NumPy) en contenedor Docker.
-            </p>
-            <div class="modal-actions">
-                <button type="button" id="btn-close-about" class="btn-secondary">Cerrar</button>
             </div>
-        </div>
-    </div>
 
-    <!-- MODAL CONFIGURACIÓN DE API -->
+            <!-- EMMeans Plots -->
+            <div id="exp-emmeans-wrap" style="display: none;">
+                <div class="two-col-grid">
+                    <div id="plot-exp-emmeans-main" class="plot-box"></div>
+                    <div id="plot-exp-emmeans-secondary" class="plot-box" style="display: none;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CALIBRACIÓN EONR & MRTN -->
+        <section id="exp-eonr-section" class="surface" style="display: none;">
+            <div class="surface-header">
+                <div>
+                    <h2 class="surface-title">3. Dosis Económica Óptima de Nitrógeno (EONR &amp; MRTN)</h2>
+                    <p class="surface-subtitle">Ajuste competitivo Quadratic-Plateau / Quadratic con re-parametrización θ₂ (Nigon et al., 2019).</p>
+                </div>
+            </div>
+
+            <div id="exp-eonr-kpis" class="kpi-grid"></div>
+
+            <div id="exp-eonr-factor-a-table-wrap" class="inner-panel" style="display: none; margin-bottom: 16px;">
+                <div class="inner-panel-head">
+                    <span>EONR Calibrado por Nivel de Factor A</span>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Factor A</th>
+                                <th>Modelo</th>
+                                <th>EONR (kg N/ha)</th>
+                                <th>IC EONR</th>
+                                <th>Rend. @ EONR (t/ha)</th>
+                                <th>AONR (kg N/ha)</th>
+                                <th>MRTN (S/./ha)</th>
+                                <th>R²</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exp-eonr-factor-a-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="two-col-grid">
+                <div id="plot-exp-eonr" class="plot-box"></div>
+                <div id="plot-exp-mrtn" class="plot-box"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal API -->
     <div id="modal-api" class="modal-backdrop">
         <div class="modal-card">
-            <h3>⚙️ Servidor Backend (API)</h3>
-            <p>
-                URL base del contenedor Python (Fly.io, Hugging Face Spaces, Render o <code>http://127.0.0.1:8080</code> en local):
-            </p>
-            <input type="url" id="input-api-base" class="form-control" placeholder="https://crop-n-api.onrender.com" style="margin-bottom: 8px;">
-            <p style="font-size: 11.5px; color: #64748b;">
-                También puedes definirla abriendo la web con <code>?api=https://tu-servidor</code>.
-            </p>
+            <h3>Servidor Backend (API)</h3>
+            <p>URL base del servicio FastAPI (Render, Fly.io o local <code>http://127.0.0.1:8080</code>).</p>
+            <input type="url" id="input-api-base" class="input" placeholder="https://crop-n-api.onrender.com">
             <div class="modal-actions">
-                <button type="button" id="btn-reset-api" class="btn-secondary">Restablecer</button>
-                <button type="button" id="btn-cancel-api" class="btn-secondary">Cancelar</button>
-                <button type="button" id="btn-save-api" class="btn-secondary" style="background:#15803d; color:#fff; border:none;">Guardar y Probar</button>
+                <button type="button" id="btn-reset-api" class="btn btn-ghost">Restablecer</button>
+                <button type="button" id="btn-cancel-api" class="btn">Cancelar</button>
+                <button type="button" id="btn-save-api" class="btn btn-primary">Guardar</button>
             </div>
         </div>
     </div>
