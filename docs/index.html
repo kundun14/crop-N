@@ -7,9 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="./style.css?v=5.1">
+    <link rel="stylesheet" href="./style.css?v=5.2">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-    <script src="./config.js?v=5.1"></script>
+    <script src="./config.js?v=5.2"></script>
 </head>
 <body>
 
@@ -39,6 +39,26 @@
     </header>
 
     <main class="container">
+
+        <!-- DESCRIPCIÓN TÉCNICA (COLAPSABLE) -->
+        <details class="surface tech-details">
+            <summary class="tech-summary">
+                <span>Descripción técnica y metodología</span>
+                <svg class="tech-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6"></path>
+                </svg>
+            </summary>
+            <div class="tech-body">
+                <p>
+                    <strong>crop-N</strong> es una herramienta de análisis agronómico y económico para ensayos de fertilización nitrogenada en campo, orientada a evaluar la respuesta del rendimiento y determinar la dosis de nitrógeno que maximiza el retorno neto del productor bajo las condiciones locales de precios y costos (<code>S/.</code>).
+                </p>
+                <ul>
+                    <li><strong>Diseño experimental:</strong> Genera croquis aleatorizados en Bloques Completos al Azar y Parcelas Divididas, y exporta planillas de campo en <code>.xlsx</code>.</li>
+                    <li><strong>Análisis estadístico:</strong> Ejecuta <strong>ANOVA</strong> (<code>MSE</code> en bloques al azar; <code>MSE_a</code> y <code>MSE_b</code> en parcelas divididas), contrastes polinomiales ortogonales (tendencia lineal, cuadrática y desviación), comparación de medias (<strong>Tukey HSD</strong> y <strong>LSD</strong> protegida) e intervalos de confianza al 95% para efectos marginales.</li>
+                    <li><strong>Calibración económica (EONR &amp; MRTN):</strong> Ajusta de forma competitiva los modelos <em>Quadratic-Plateau</em> y <em>Quadratic</em> mediante re-parametrización θ₂ (Nigon et al., 2019), estimando la <strong>Dosis Económica Óptima de Nitrógeno (EONR)</strong> con su intervalo de confianza, la dosis agronómica máxima (<strong>AONR</strong>) y el <strong>Máximo Retorno Neto al Nitrógeno (MRTN)</strong> en <code>S/./ha</code>.</li>
+                </ul>
+            </div>
+        </details>
 
         <!-- 1. CONFIGURACIÓN DEL ENSAYO -->
         <section class="surface">
@@ -396,6 +416,6 @@
         </div>
     </div>
 
-    <script src="./app.js?v=5.1"></script>
+    <script src="./app.js?v=5.2"></script>
 </body>
 </html>

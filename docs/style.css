@@ -393,6 +393,71 @@ body {
     color: var(--text-muted);
 }
 
+/* Collapsible Technical Reference */
+.tech-details {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tech-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease;
+    user-select: none;
+}
+
+.tech-summary::-webkit-details-marker {
+    display: none;
+}
+
+.tech-summary:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+}
+
+.tech-chevron {
+    transition: transform 0.18s ease;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.tech-details[open] .tech-chevron {
+    transform: rotate(180deg);
+}
+
+.tech-body {
+    padding: 0 20px 18px 20px;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.tech-body p {
+    margin-bottom: 10px;
+}
+
+.tech-body ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.tech-body strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
 /* Alerts */
 .alert {
     padding: 10px 14px;
