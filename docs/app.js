@@ -55,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const textColor = cssVar("--plot-text") || "#e4e4e7";
         const axisColor = cssVar("--plot-axis") || "#a1a1aa";
         return {
+            autosize: true,
             paper_bgcolor: "rgba(0,0,0,0)",
             plot_bgcolor: "rgba(0,0,0,0)",
             font: {
@@ -541,6 +542,15 @@ document.addEventListener("DOMContentLoaded", () => {
         renderExpEmmeans(anova.emmeans);
     }
 
+    function renderPlot(elId, traces, layout) {
+        const el = document.getElementById(elId);
+        if (!el || typeof Plotly === "undefined") return;
+        Plotly.newPlot(el, traces, layout, { responsive: true, displayModeBar: false });
+        requestAnimationFrame(() => {
+            if (el.offsetParent !== null) Plotly.Plots.resize(el);
+        });
+    }
+
     function renderExpEmmeans(emmeans) {
         const wrap = document.getElementById("exp-emmeans-wrap");
         const secPlotEl = document.getElementById("plot-exp-emmeans-secondary");
@@ -588,12 +598,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
             });
 
-            Plotly.newPlot("plot-exp-emmeans-main", interTraces, getPlotLayout({
+            renderPlot("plot-exp-emmeans-main", interTraces, getPlotLayout({
                 title: "EMMeans — Perfil de interacción (Factor A × Dosis N)",
                 xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" }, tickvals: nDosesAll },
                 yaxis: { title: { text: "EMMean Rendimiento (t/ha) ± IC 95%" } },
                 margin: { t: 44, r: 18, b: 64, l: 58 },
-            }), { responsive: true, displayModeBar: false });
+            }));
 
             if (secPlotEl && Array.isArray(emmeans.factor_a) && emmeans.factor_a.length > 0) {
                 secPlotEl.style.display = "block";
@@ -621,13 +631,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     customdata: faRows.map(r => [r.se, r.ci_low, r.ci_high, r.grupo_tukey]),
                     hovertemplate: "<b>%{y}</b><br>EMMean: %{x:.2f} t/ha<br>SE: %{customdata[0]:.3f}<br>IC 95%: [%{customdata[1]:.2f}, %{customdata[2]:.2f}]<br>Grupo Tukey: %{customdata[3]}<extra></extra>",
                 };
-                Plotly.newPlot("plot-exp-emmeans-secondary", [faTrace], getPlotLayout({
+                renderPlot("plot-exp-emmeans-secondary", [faTrace], getPlotLayout({
                     title: "EMMeans — Efecto marginal Factor A (IC 95% + Tukey)",
                     xaxis: { title: { text: "EMMean Rendimiento (t/ha)" } },
                     yaxis: { automargin: true },
                     margin: { t: 44, r: 24, b: 50, l: 92 },
                     showlegend: false,
-                }), { responsive: true, displayModeBar: false });
+                }));
             }
         } else if (Array.isArray(emmeans.factor_n) && emmeans.factor_n.length > 0) {
             if (secPlotEl) secPlotEl.style.display = "none";
@@ -666,13 +676,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 font: { size: 11.5, color: "#38bdf8" },
             }));
 
-            Plotly.newPlot("plot-exp-emmeans-main", [emmTrace], getPlotLayout({
+            renderPlot("plot-exp-emmeans-main", [emmTrace], getPlotLayout({
                 title: "EMMeans — Efectos Marginales Estimados (IC 95% + Tukey)",
                 xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" }, tickvals: rows.map(r => r.n_dose) },
                 yaxis: { title: { text: "EMMean Rendimiento (t/ha)" }, range: [yMin - pad * 0.5, yMax + pad] },
                 annotations,
                 showlegend: false,
-            }), { responsive: true, displayModeBar: false });
+            }));
         }
     }
 
@@ -755,19 +765,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     );
                 });
 
-                Plotly.newPlot("plot-exp-eonr", obsTraces, getPlotLayout({
+                renderPlot("plot-exp-eonr", obsTraces, getPlotLayout({
                     title: "Curvas de Respuesta al Nitrógeno & EONR",
                     xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" } },
                     yaxis: { title: { text: "Rendimiento (t/ha)" } },
                     margin: { t: 44, r: 18, b: 64, l: 58 },
-                }), { responsive: true, displayModeBar: false });
+                }));
 
-                Plotly.newPlot("plot-exp-mrtn", mrtnTraces, getPlotLayout({
+                renderPlot("plot-exp-mrtn", mrtnTraces, getPlotLayout({
                     title: `Retorno Neto Económico — MRTN (${cur}/ha)`,
                     xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" } },
                     yaxis: { title: { text: `Retorno Neto Marginal (${cur}/ha)` }, tickprefix: `${cur} ` },
                     margin: { t: 44, r: 18, b: 64, l: 82 },
-                }), { responsive: true, displayModeBar: false });
+                }));
             } else if (eonr.curves) {
                 const curve = eonr.curves;
                 const obsTraces = [
@@ -783,24 +793,24 @@ document.addEventListener("DOMContentLoaded", () => {
                         fillcolor: "rgba(239, 68, 68, 0.12)", line: { width: 0 },
                     });
                 }
-                Plotly.newPlot("plot-exp-eonr", obsTraces, getPlotLayout({
+                renderPlot("plot-exp-eonr", obsTraces, getPlotLayout({
                     title: "Curva de Respuesta al Nitrógeno & EONR",
                     xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" } },
                     yaxis: { title: { text: "Rendimiento (t/ha)" } },
                     shapes,
-                }), { responsive: true, displayModeBar: false });
+                }));
 
                 const mrtnTraces = [
                     { x: curve.n_grid, y: curve.mrtn_grid, mode: "lines", type: "scatter", name: `MRTN (${cur}/ha)`, line: { color: "#38bdf8", width: 2.5 }, hovertemplate: `N: %{x} kg/ha<br>MRTN: ${cur} %{y:,.1f}/ha<extra></extra>` },
                     { x: [eonr.eonr_kg_ha], y: [eonr.mrtn_at_eonr], mode: "markers+text", type: "scatter", name: `MRTN = ${cur} ${eonr.mrtn_at_eonr}/ha`, text: [`${cur} ${eonr.mrtn_at_eonr}`], textposition: "top center", textfont: { color: textColor, size: 11.5 }, marker: { color: "#f59e0b", size: 11, symbol: "star" } },
                 ];
-                Plotly.newPlot("plot-exp-mrtn", mrtnTraces, getPlotLayout({
+                renderPlot("plot-exp-mrtn", mrtnTraces, getPlotLayout({
                     title: `Retorno Neto Económico — MRTN (${cur}/ha)`,
                     xaxis: { title: { text: "Dosis de Nitrógeno (kg N/ha)" } },
                     yaxis: { title: { text: `Retorno Neto Marginal (${cur}/ha)` }, tickprefix: `${cur} ` },
                     shapes,
                     margin: { t: 44, r: 18, b: 56, l: 82 },
-                }), { responsive: true, displayModeBar: false });
+                }));
             }
         }
     }
