@@ -305,7 +305,7 @@
                             </table>
                         </div>
                         <div style="overflow-x: auto;">
-                            <h5 style="margin: 0 0 6px 0; color: #334155;">Comparación de Medias (<span id="exp-posthoc-title">Tukey HSD</span>)</h5>
+                            <h5 style="margin: 0 0 6px 0; color: #334155;">Comparación de Medias — Dosis N (<span id="exp-posthoc-title">Tukey HSD</span>)</h5>
                             <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
                                 <thead>
                                     <tr style="background: #f1f5f9; text-align: left;">
@@ -316,6 +316,42 @@
                                 </thead>
                                 <tbody id="exp-posthoc-tbody"></tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- COMPARACIÓN DE MEDIAS SPLIT-PLOT: FACTOR A & COMBINACIÓN FACTOR A × DOSIS N -->
+                    <div id="exp-split-posthoc-wrap" style="display: none; margin-top: 16px;">
+                        <div id="exp-interaction-notice" style="padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;"></div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start;">
+                            <div id="exp-posthoc-factor-a-wrap" style="overflow-x: auto;">
+                                <h5 style="margin: 0 0 6px 0; color: #334155;">Comparación de Medias — Factor A (<span id="exp-posthoc-fa-title">Tukey HSD</span>)</h5>
+                                <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                    <thead>
+                                        <tr style="background: #f1f5f9; text-align: left;">
+                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Factor A</th>
+                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Media (t/ha)</th>
+                                            <th style="padding: 6px; border: 1px solid #cbd5e1;">Grupo Tukey</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="exp-posthoc-fa-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div id="exp-posthoc-interaction-wrap" style="overflow-x: auto;">
+                                <h5 style="margin: 0 0 6px 0; color: #334155;">Combinación Factor A × Dosis N (<span id="exp-posthoc-ab-title">Tukey HSD</span>)</h5>
+                                <div style="max-height: 320px; overflow-y: auto;">
+                                    <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                                        <thead style="position: sticky; top: 0; background: #f1f5f9; z-index: 1;">
+                                            <tr style="text-align: left;">
+                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Factor A</th>
+                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Dosis N</th>
+                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Media (t/ha)</th>
+                                                <th style="padding: 6px; border: 1px solid #cbd5e1;">Grupo Tukey</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="exp-posthoc-ab-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
 

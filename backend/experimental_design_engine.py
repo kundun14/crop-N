@@ -561,6 +561,27 @@ class AgroAnovaAnalyzer:
                 "interaction": emmeans_interaction,
             }
 
+            # Comparación de Medias: Combinación Factor A x Dosis N (error combinado Satterthwaite)
+            se_diff_cell = math.sqrt(2.0 * ms_cell / max(1, r))
+            lsd_cell = float(stats.t.ppf(0.975, df_satt) * se_diff_cell) if p_ab < 0.05 else None
+            q_cell = float(stats.studentized_range.ppf(0.95, a_cnt * b_cnt, df_satt))
+            hsd_cell = q_cell * math.sqrt(ms_cell / max(1, r))
+            ab_means_dict = {
+                f"{a_val} × {float(n_val):g} kg N/ha": float(v)
+                for (a_val, n_val), v in ab_stats["mean"].items()
+            }
+            letters_ab = self._assign_letters(ab_means_dict, hsd_cell)
+            ab_rows = []
+            for (a_val, n_val), v in sorted(ab_stats["mean"].items(), key=lambda kv: float(kv[1]), reverse=True):
+                key = f"{a_val} × {float(n_val):g} kg N/ha"
+                ab_rows.append({
+                    "nivel": key,
+                    "factor_a": str(a_val),
+                    "dosis_n": float(n_val),
+                    "media": round(float(v), 2),
+                    "grupo_tukey": letters_ab[key],
+                })
+
             mean_comparisons = {
                 "factor_a": {
                     "hsd_val": round(hsd_a, 3),
@@ -577,6 +598,15 @@ class AgroAnovaAnalyzer:
                         {"nivel": k, "media": round(v, 2), "grupo_tukey": letters_b[k]}
                         for k, v in sorted(b_means_dict.items(), key=lambda kv: kv[1], reverse=True)
                     ],
+                },
+                "interaction": {
+                    "hsd_val": round(hsd_cell, 3),
+                    "lsd_val": round(lsd_cell, 3) if lsd_cell else "No apl. (F ns)",
+                    "df_satt": round(df_satt, 1),
+                    "p_val": round(p_ab, 5),
+                    "sig": _sig(p_ab),
+                    "significant": bool(p_ab < 0.05),
+                    "rows": ab_rows,
                 },
             }
             cv_summary = f"CV(a) = {cv_a:.1f}% | CV(b) = {cv_b:.1f}%"

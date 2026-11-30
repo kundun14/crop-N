@@ -540,6 +540,58 @@ document.addEventListener("DOMContentLoaded", () => {
             `).join("");
         }
 
+        const splitPosthocWrap = document.getElementById("exp-split-posthoc-wrap");
+        const fa = mc.factor_a;
+        const inter = mc.interaction;
+        if (splitPosthocWrap) {
+            if (fa || inter) {
+                splitPosthocWrap.style.display = "block";
+                const noticeEl = document.getElementById("exp-interaction-notice");
+                if (noticeEl && inter) {
+                    if (inter.significant) {
+                        noticeEl.style.background = "#fef3c7";
+                        noticeEl.style.borderLeft = "4px solid #d97706";
+                        noticeEl.style.color = "#92400e";
+                        noticeEl.innerHTML = `<strong>Interacción A × N significativa (p = ${inter.p_val}, ${inter.sig}):</strong> Se recomienda interpretar la tabla de <strong>Combinación Factor A × Dosis N</strong> (error combinado Satterthwaite, GL = ${inter.df_satt}).`;
+                    } else {
+                        noticeEl.style.background = "#f0fdf4";
+                        noticeEl.style.borderLeft = "4px solid #15803d";
+                        noticeEl.style.color = "#166534";
+                        noticeEl.innerHTML = `<strong>Interacción A × N no significativa (p = ${inter.p_val}, ${inter.sig}):</strong> Los efectos principales (Factor A y Dosis N) pueden interpretarse por separado. Se muestra también la tabla combinada como referencia.`;
+                    }
+                }
+
+                const faTitle = document.getElementById("exp-posthoc-fa-title");
+                const faTbody = document.getElementById("exp-posthoc-fa-tbody");
+                if (faTitle && fa) faTitle.textContent = `Tukey HSD = ${fa.hsd_val ?? "-"} | LSD = ${fa.lsd_val ?? "-"}`;
+                if (faTbody && fa) {
+                    faTbody.innerHTML = (fa.rows || []).map(m => `
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 600;">${m.nivel}</td>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1;">${m.media}</td>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 700; color: #15803d;">${m.grupo_tukey}</td>
+                        </tr>
+                    `).join("");
+                }
+
+                const abTitle = document.getElementById("exp-posthoc-ab-title");
+                const abTbody = document.getElementById("exp-posthoc-ab-tbody");
+                if (abTitle && inter) abTitle.textContent = `Tukey HSD = ${inter.hsd_val ?? "-"} | LSD = ${inter.lsd_val ?? "-"}`;
+                if (abTbody && inter) {
+                    abTbody.innerHTML = (inter.rows || []).map(m => `
+                        <tr>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 600;">${m.factor_a}</td>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1;">${m.dosis_n} kg N/ha</td>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1;">${m.media}</td>
+                            <td style="padding: 6px; border: 1px solid #cbd5e1; font-weight: 700; color: #7c3aed;">${m.grupo_tukey}</td>
+                        </tr>
+                    `).join("");
+                }
+            } else {
+                splitPosthocWrap.style.display = "none";
+            }
+        }
+
         renderExpEmmeans(anova.emmeans);
     }
 
