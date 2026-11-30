@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
         apiStatusText.textContent = "Conectando API...";
         try {
             const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 12000);
+            const timer = setTimeout(() => ctrl.abort(), 50000);
             const resp = await fetch(apiUrl("/api/health"), { signal: ctrl.signal });
             clearTimeout(timer);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);

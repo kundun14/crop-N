@@ -8,7 +8,7 @@
  *  4. Producción (GitHub Pages): usa DEFAULT_PROD_API_URL
  */
 window.CROP_N_CONFIG = {
-    DEFAULT_PROD_API_URL: "https://crop-n-api.fly.dev",
+    DEFAULT_PROD_API_URL: "https://crop-n-api.onrender.com",
     resolveApiBase() {
         const params = new URLSearchParams(window.location.search);
         const fromQuery = params.get("api");
