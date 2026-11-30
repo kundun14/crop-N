@@ -102,7 +102,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // API & STATUS
     // -------------------------------------------------------------------------
     const apiStatusPill = document.getElementById("api-status-pill");
-    const apiStatusText = document.getElementById("api-status-text");
     const expDataStatusEl = document.getElementById("exp-data-status");
 
     function apiUrl(path) {
@@ -110,9 +109,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     async function checkApiHealth() {
-        if (!apiStatusPill || !apiStatusText) return;
-        apiStatusPill.className = "pill-btn waking";
-        apiStatusText.textContent = "Conectando API...";
+        if (!apiStatusPill) return;
+        apiStatusPill.className = "icon-btn waking";
+        apiStatusPill.title = "Conectando API...";
         try {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 50000);
@@ -120,11 +119,11 @@ document.addEventListener("DOMContentLoaded", () => {
             clearTimeout(timer);
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             await resp.json();
-            apiStatusPill.className = "pill-btn online";
-            apiStatusText.textContent = `API activa (${new URL(apiBase).host})`;
+            apiStatusPill.className = "icon-btn online";
+            apiStatusPill.title = `API activa (${new URL(apiBase).host})`;
         } catch (_) {
-            apiStatusPill.className = "pill-btn offline";
-            apiStatusText.textContent = "API sin respuesta";
+            apiStatusPill.className = "icon-btn offline";
+            apiStatusPill.title = "API sin respuesta (clic para configurar)";
         }
     }
 
